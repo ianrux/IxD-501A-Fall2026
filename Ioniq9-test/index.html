@@ -622,7 +622,7 @@ body.ctlIntro #demoHint{z-index:5;box-shadow:0 0 0 2px #7fb2ff,0 0 24px rgba(127
 .ease button{width:56px;height:48px;font:700 18px var(--font-ui);border-radius:10px;border:1.5px solid rgba(255,255,255,.2);background:#363b47;color:#fff;cursor:pointer}
 .ease button[aria-pressed="true"]{background:#7fb2ff;color:#0b1020;border-color:#7fb2ff}
 .easelab{display:flex;justify-content:space-between;font:500 12px var(--font-ui);color:#9a99a3;margin-top:6px;max-width:312px}
-#demoSheet figure.hero{margin:0 0 22px}
+#demoSheet figure.hero{margin:18px 0 22px}
 #demoSheet figure.hero img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid rgba(255,255,255,.12)}
 #demoSheet figure.hero figcaption{font-size:13px;color:#a9a7b4;margin-top:8px}
 #demoSheet{position:fixed;inset:0;z-index:50;background:#22252d;overflow:auto;color:#f2f2f4;font-family:var(--font-ui)}
@@ -989,7 +989,7 @@ const moving=()=>!parked();
 
 /* ---------- sound: generated (copyright-free) music + soft UI cues ---------- */
 const AUD=(()=>{
-  let ctx=null,master,music,fx,comp,noise=null,on=true,vol=0.4;
+  let ctx=null,master,music,fx,comp,noise=null,on=true,vol=0.4,mLvl=.9,ducked=false;
   let run=false,trk=-1,nextT=0,step=0,pat=null,sigTimer=null,bsTimer=null;
   function init(){
     if(ctx){ if(ctx.state==='suspended') ctx.resume(); return true }
@@ -1042,7 +1042,7 @@ const AUD=(()=>{
   function startMusic(i){ ensureEl(); trk=i; pat=null;
     if(src!==i){ el.src='./assets/music/'+TRACKS[i].f+'.mp3'; src=i }
     try{ el.currentTime=S.pos||0 }catch(e){}
-    el.play().catch(()=>{}); run=true; fadeTo(.9,.4) }
+    el.play().catch(()=>{}); run=true; fadeTo(ducked?mLvl*.3:mLvl,.4) }
   const wantPlay=()=>on&&S.playing;
   function update(){
     if(!ctx) return;
@@ -1078,6 +1078,8 @@ const AUD=(()=>{
   return {init,update,cue,
     pos(){ return (run&&el&&!el.paused&&trk===S.track&&src===S.track)?el.currentTime:null },
     setOn(v){on=v; update()},
+    musicLevel(l){mLvl=l; if(ctx&&run) fadeTo(ducked?l*.3:l,.5)},
+    duck(d){ducked=!!d; if(ctx&&run) fadeTo(d?mLvl*.3:mLvl,d?.25:.8)},
     setVol(v){vol=v; if(ctx) master.gain.setTargetAtTime(v*0.5,ctx.currentTime,.05)},
     get on(){return on}};
 })();
@@ -1852,8 +1854,9 @@ $('#testList').addEventListener('click',e=>{const b=e.target.closest('button[dat
 /* ---------- Demo drive: unmoderated usability test session ---------- */
 const DEMO=(()=>{
   const LEN={short:{gap:8000,label:'Short drive'},long:{gap:40000,label:'Long drive with quiet stretches'}};
+  const HERO=`<figure class="hero"><img src="./assets/hero.jpg" alt="Rendered view from the driver's seat of the redesigned Ioniq 9 dashboard: the instrument cluster behind the steering wheel and the wide center screen with map, music and weather, on a sunny street." width="1600" height="900"><figcaption>The redesign, rendered in Blender (Cycles)</figcaption></figure>`;
   const WELCOME=[
-    "Hello, and thank you for helping me get real-time feedback on the Ioniq 9 dashboard redesign I'm building in Figma and Blender (rendered above). Hyundai's new Pleos Connect software is coming next year, and it's a big change from today's ccNC system. This design is a midpoint between the two, built to (1) bring quick improvements to drivers now, (2) gather early feedback on Pleos-style features, and (3) ease current owners into the new system if they choose to upgrade, all on the same screens and hardware already in the Ioniq 9.",
+    "Hello, and thank you for helping me get real-time feedback on the Ioniq 9 dashboard redesign I'm building in Figma and Blender (rendered below). Hyundai's new Pleos Connect software is coming next year, and it's a big change from today's ccNC system. This design is a midpoint between the two, built to (1) bring quick improvements to drivers now, (2) gather early feedback on Pleos-style features, and (3) ease current owners into the new system if they choose to upgrade, all on the same screens and hardware already in the Ioniq 9.",
     "To keep things simple, you'll drive a very similar, interactive version of the redesign in your browser. It helps me understand how people actually use the design so far and where it can improve.",
     "We're testing the design, not you. You can't do anything wrong, and anything that may cause confusion is exactly what I need to find, so please think aloud and share any feedback or questions you have.",
     'The road ahead is where your eyes should be, like you\'re really driving. Whenever the car ahead lights up its red brake lights, press the space bar to safely slow down as well.',
@@ -1983,10 +1986,10 @@ const DEMO=(()=>{
   function stopVoice(){try{if(clip){clip.pause();clip=null}}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{api.tts&&api.tts.stop()}catch(e){}}
   function speak(txt){if(!voiceOn)return;stopVoice();
     const h=vh(txt);
-    if(VOICE_CLIPS.has(h)){const a=new Audio('./assets/voice/'+h+'.mp3');clip=a;a.play().catch(()=>{if(clip===a){clip=null;speakTTS(txt)}});return}
+    if(VOICE_CLIPS.has(h)){const a=new Audio('./assets/voice/'+h+'.mp3');clip=a;AUD.duck(true);a.onended=a.onpause=()=>{if(clip===a||!clip)AUD.duck(false)};a.play().catch(()=>{if(clip===a){clip=null;AUD.duck(false);speakTTS(txt)}});return}
     speakTTS(txt)}
   function speakTTS(txt){if(api.tts){api.tts.speak(txt).catch(()=>{});return}
-    if(window.speechSynthesis){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);const v=bestVoice();if(v){u.voice=v;u.lang=v.lang}u.rate=1;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}}
+    if(window.speechSynthesis){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);const v=bestVoice();if(v){u.voice=v;u.lang=v.lang}u.rate=1;u.pitch=1;AUD.duck(true);u.onend=u.onerror=()=>AUD.duck(false);speechSynthesis.speak(u)}catch(e){}}}
   /* pick the most natural English voice the browser offers (Edge "Natural"/"Online" voices and
      Chrome's Google voices sound far less robotic than the system default) */
   let _voice=null;
@@ -2010,7 +2013,13 @@ const DEMO=(()=>{
   const qs=(arr,pre)=>arr.map((q,i)=>`<label class="q" for="${pre}${i}">${i+1}. ${esc2(q)}</label><textarea id="${pre}${i}"></textarea>`).join('');
 
   /* ---- flow ---- */
-  let ready3d=Promise.resolve(false);
+  let ready3d=Promise.resolve(false), spdT=null;
+  /* background music starts quietly with the drive (it ducks further under spoken prompts),
+     and the speed drifts between 20 and 25 mph like real traffic */
+  function startDrive(){
+    AUD.musicLevel(.32); if(!S.playing){S.playing=true;} render();
+    clearInterval(spdT); spdT=setInterval(()=>{ if(!/^(practice|task|gap)$/.test(phase))return;
+      S.target=Math.round((20+Math.random()*5)*2)/2 }, 6000) }
   function open(preview){
     clearTimers(); clearD(); const keep={layout:S.layout,day:S.day,clDay:S.clDay};S=Object.assign(fresh(),keep);S.view='both';S.gear='D';S.target=25;S.wxCold=true;SIM=1;S.step=0;S.dist=steps()[0].d;
     $('#prompt').hidden=true; document.body.classList.add('demo'); fit(); render();
@@ -2019,9 +2028,9 @@ const DEMO=(()=>{
     R={v:1,runId:new Date().toISOString().replace(/[:.]/g,'-')+'-'+Math.random().toString(36).slice(2,6),startedAt:new Date().toISOString(),preview:!!preview,length:cfgLen,
        userAgent:navigator.userAgent.slice(0,160),screen:`${innerWidth}x${innerHeight}`,consent:false,opening:{},tasks:[],closing:{},sus:{},driving:{},hazards:{},completed:false};
     requestAnimationFrame(draw);
-    sheet(`<figure class="hero"><img src="./assets/hero.jpg" alt="Rendered view from the driver's seat of the redesigned Ioniq 9 dashboard: the instrument cluster behind the steering wheel and the wide center screen with map, music and weather, on a sunny street." width="1600" height="900"><figcaption>The redesign, rendered in Blender (Cycles)</figcaption></figure><h2>Ioniq 9 dashboard test</h2><div class="sub">About 20 minutes · ${LEN[cfgLen].label}</div>${WELCOME.map(p=>`<p>${esc2(p)}</p>`).join('')}
-      <div class="note"><b>Before you begin:</b> start recording your screen and microphone (Loom or a Zoom meeting by yourself works). Use a laptop or desktop with a keyboard, make this window full screen, and turn your sound on.</div>
-      <p>This session records your screen and your voice. The recording is only for my class project and won't be shared. You can stop at any time.</p>
+    sheet(`<h2>Ioniq 9 dashboard test</h2><div class="sub">About 20 minutes · ${LEN[cfgLen].label}</div>${WELCOME.map((p,i)=>`<p>${esc2(p)}</p>`+(i===0?HERO:'')).join('')}
+      <div class="note"><b>Before you begin:</b> if you choose to record, start recording your screen and microphone now (Loom or a Zoom meeting by yourself works). Use a laptop or desktop with a keyboard, make this window full screen, and turn your sound on.</div>
+      <p>If you choose to record, the recording of your screen and voice is only for my class project and won't be shared. Your answers in this test are saved either way. You can stop at any time.</p>
       <div role="radiogroup" aria-label="Consent">
       <label class="chk"><input type="radio" name="dCon" value="recorded"> <span>I've started my recording and I agree to be recorded.</span></label>
       <label class="chk"><input type="radio" name="dCon" value="not_recorded"> <span>I do not consent to being recorded, but I will continue.</span></label>
@@ -2029,7 +2038,7 @@ const DEMO=(()=>{
       <div class="foot">${preview?'<button class="dbtn ghost" data-s="exit">Exit preview</button>':''}<button class="dbtn pri" data-s="begin" id="dBegin" disabled>Begin</button></div>`);
     document.querySelectorAll('input[name=dCon]').forEach(r=>r.addEventListener('change',e=>{const v=e.target.value;R.consent=v;const b=$('#dBegin');b.disabled=false;b.textContent=v==='declined'?'Exit':'Begin';b.dataset.s=v==='declined'?'declined':'begin'}));
   }
-  function exit(){stopVoice();S.playing=false;try{AUD.update()}catch(e){}document.body.classList.remove('demo3d');if(window.__cab3d)window.__cab3d.leave();phase='off';SIM=10;S.navHold=false;clearD();clearInterval(watch);$('#demoPrompt').hidden=true;document.body.classList.remove('demo');$('#demoSheet').hidden=true;$('#demoCard').hidden=true;S.rain=false;S.signal='off';S.bs=false;fit();render()}
+  function exit(){stopVoice();clearInterval(spdT);spdT=null;AUD.musicLevel(.9);S.playing=false;try{AUD.update()}catch(e){}document.body.classList.remove('demo3d');if(window.__cab3d)window.__cab3d.leave();phase='off';SIM=10;S.navHold=false;clearD();clearInterval(watch);$('#demoPrompt').hidden=true;document.body.classList.remove('demo');$('#demoSheet').hidden=true;$('#demoCard').hidden=true;S.rain=false;S.signal='off';S.bs=false;fit();render()}
   function opening(){R.consent=true;R.consentAt=new Date().toISOString();phase='opening';
     sheet(`<h2>A few quick questions</h2><div class="sub">Type as much or as little as you like. You can also answer out loud for the recording.</div>${qs(OPEN,'dO')}<div class="foot"><button class="dbtn pri" data-s="toPractice">Next</button></div>`)}
   /* controls intro (3D only): a callout pointing down at the key legend before the practice drive */
@@ -2136,7 +2145,7 @@ const DEMO=(()=>{
         Promise.race([ready3d,new Promise(r=>setTimeout(r,45000))]).then(()=>{ if(phase==='welcome') practice() })} else if(v==='declined'){R.consentAt=new Date().toISOString();R.declined=true;save();phase='done';sheet(`<h2>Thank you</h2><div class="sub">No problem at all.</div><p>You chose not to take part, so nothing else will be recorded. You can close this window.</p>${R.preview?'<div class="foot"><button class="dbtn ghost" data-s="exit">Exit preview</button></div>':''}`)} else if(v==='toPractice')practice(); else if(v==='toSurvey')survey(); else if(v==='toClosing'){if(saveRatings())closing()} else if(v==='finish')finish(); else if(v==='download')download(); else if(v==='exit')exit()}
     if(c){const v=c.dataset.c;
       if(v==='ctlGo'){const el=$('#demoCtl');if(el)el.hidden=true;document.body.classList.remove('ctlIntro');if(window.__cab3d)try{cancelGlance()}catch(_){};practice();return}
-      if(v==='practiceGo'){$('#demoCard').hidden=true;cur={id:'practice'};dLater(()=>{cur=null;phase='gap';
+      if(v==='practiceGo'){$('#demoCard').hidden=true;cur={id:'practice'};startDrive();dLater(()=>{cur=null;phase='gap';
           card('Practice done','The car ahead will keep braking now and then for the rest of the drive, including while you work on tasks. Keep pressing the space bar whenever its brake lights come on.','<button class="dbtn pri" data-c="tasksGo">Start the tasks</button>');
           speak('Practice done. The car ahead will keep braking now and then for the rest of the drive, including while you work on tasks. Keep pressing the space bar whenever its brake lights come on.')},15000)}
       if(v==='tasksGo'){$('#demoCard').hidden=true;ti=0;showTask()}
@@ -2528,7 +2537,7 @@ async function setMode(m){
       if(saved&&(/[?&]test\b/.test(location.search)||/inclass_car_interior/i.test(saved.name||''))) saved=null;
       if(saved&&saved.buf) loadGLB(saved.buf,saved.name,true);
       else{ status('Loading the cabin model…');
-        try{let r=null;for(const u of ['/_blob/3e0b5ab92a12d0163ab39c8a35c34f52','./assets/interior.glb']){try{r=await fetch(u);if(r.ok)break}catch(e){r=null}}
+        try{let r=null;for(const u of ['/_blob/64e1ca1f6be71814c2bc90ec1339c68f','./assets/interior.glb']){try{r=await fetch(u);if(r.ok)break}catch(e){r=null}}
           if(!r||!r.ok)throw new Error('model not found');loadGLB(await r.arrayBuffer(),'inclass_car_interior_Nov30.glb','bundled')}
         catch(e){buildDemo()} }
     }
