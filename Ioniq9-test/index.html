@@ -622,6 +622,8 @@ body.ctlIntro #demoHint{z-index:5;box-shadow:0 0 0 2px #7fb2ff,0 0 24px rgba(127
 .ease button{width:56px;height:48px;font:700 18px var(--font-ui);border-radius:10px;border:1.5px solid rgba(255,255,255,.2);background:#363b47;color:#fff;cursor:pointer}
 .ease button[aria-pressed="true"]{background:#7fb2ff;color:#0b1020;border-color:#7fb2ff}
 .easelab{display:flex;justify-content:space-between;font:500 12px var(--font-ui);color:#9a99a3;margin-top:6px;max-width:312px}
+#demoSheet h3.evq{font-size:18px;margin:26px 0 4px}
+#demoSheet .evopts .chk{margin:10px 0}
 #demoSheet figure.hero{margin:18px 0 22px}
 #demoSheet figure.hero img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid rgba(255,255,255,.12)}
 #demoSheet figure.hero figcaption{font-size:13px;color:#a9a7b4;margin-top:8px}
@@ -1857,6 +1859,7 @@ $('#testList').addEventListener('click',e=>{const b=e.target.closest('button[dat
 const DEMO=(()=>{
   const LEN={short:{gap:8000,label:'Short drive'},long:{gap:40000,label:'Long drive with quiet stretches'}};
   const HERO=`<figure class="hero"><img src="./assets/hero.jpg" alt="Rendered view from the driver's seat of the redesigned Ioniq 9 dashboard: the instrument cluster behind the steering wheel and the wide center screen with map, music and weather, on a sunny street." width="1600" height="900"><figcaption>The redesign, rendered in Blender (Cycles)</figcaption></figure>`;
+  const EV_OPTS=['Less than 1 year','1 to 3 years','3 to 5 years','5 to 10 years','More than 10 years',"I used to, but don't drive one now","I've never driven an EV day to day"];
   const WELCOME=[
     "Hello, and thank you for helping me get real-time feedback on the Ioniq 9 dashboard redesign I'm building in Figma and Blender (rendered below). Hyundai's new Pleos Connect software is coming next year, and it's a big change from today's ccNC system. This design is a midpoint between the two, built to (1) bring quick improvements to drivers now, (2) gather early feedback on Pleos-style features, and (3) ease current owners into the new system if they choose to upgrade, all on the same screens and hardware already in the Ioniq 9.",
     "To keep things simple, you'll drive a very similar, interactive version of the redesign in your browser. It helps me understand how people actually use the design so far and where it can improve.",
@@ -1973,17 +1976,19 @@ const DEMO=(()=>{
   </div>`;
   /* ---- tap log ---- */
   document.addEventListener('pointerdown',e=>{
-    if(phase!=='task'||!cur)return;
+    const exploring=phase==='explore'&&R&&R.explore&&exStart&&$('#demoCard').hidden;
+    if(!exploring&&(phase!=='task'||!cur))return;
     if(e.target.closest&&e.target.closest('#demoTop,#demoPrompt,#demoSheet,#demoBar,#demoExit,#demoExitAsk,.qopts'))return;
     const el=e.target.closest('[data-act],[data-cl],[data-app],[data-nt],[data-add],button,[id]');
     let lab=el?(el.dataset.act||el.dataset.cl||el.dataset.app||el.dataset.nt||el.dataset.add||el.id||el.getAttribute('aria-label')||el.textContent.trim().slice(0,30)):'blank';
+    if(exploring){if(R.explore.taps.length<600)R.explore.taps.push({t:now()-exStart,el:lab});return}
     if(cur.taps.length<300)cur.taps.push({t:now()-cur.start,el:lab});
   },true);
 
   /* ---- UI helpers ---- */
   /* spoken prompts: pre-recorded natural voice clips (Kokoro "Heart"), named by a hash of the exact text;
      anything not pre-recorded falls back to Claude's voice or the browser's best voice */
-  const VOICE_CLIPS=new Set(["4afd8da0", "b1da1351", "3e1330a5", "c695b062", "6e3f2149", "db944e79", "255380dd", "a94ba4af", "88a9adb0", "05293257", "76481ca6", "ddf81d35", "a3e8cc79"]);
+  const VOICE_CLIPS=new Set(["4afd8da0", "b1da1351", "3e1330a5", "c695b062", "6e3f2149", "db944e79", "255380dd", "a94ba4af", "88a9adb0", "05293257", "76481ca6", "ddf81d35", "a3e8cc79", "58072dc8"]);
   const vh=t=>{let x=5381;for(let i=0;i<t.length;i++)x=(Math.imul(x,33)^t.charCodeAt(i))>>>0;return x.toString(16).padStart(8,'0')};
   let clip=null;
   function stopVoice(){try{if(clip){clip.pause();clip=null}}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{api.tts&&api.tts.stop()}catch(e){}}
@@ -2021,7 +2026,7 @@ const DEMO=(()=>{
      and the speed drifts between 20 and 25 mph like real traffic */
   function startDrive(){
     AUD.musicLevel(.32); if(!S.playing){S.playing=true;} render();
-    clearInterval(spdT); spdT=setInterval(()=>{ if(!/^(practice|task|gap)$/.test(phase))return;
+    clearInterval(spdT); spdT=setInterval(()=>{ if(!/^(practice|task|gap|explore)$/.test(phase))return;
       S.target=Math.round((20+Math.random()*5)*2)/2 }, 6000) }
   function open(preview){
     clearTimers(); clearD(); const keep={layout:S.layout,day:S.day,clDay:S.clDay};S=Object.assign(fresh(),keep);S.view='both';S.gear='D';S.target=25;S.wxCold=true;SIM=1;S.step=0;S.dist=steps()[0].d;
@@ -2038,6 +2043,9 @@ const DEMO=(()=>{
       <label class="chk"><input type="radio" name="dCon" value="recorded"> <span>I've started my recording and I agree to be recorded.</span></label>
       <label class="chk"><input type="radio" name="dCon" value="not_recorded"> <span>I do not consent to being recorded, but I will continue.</span></label>
       <label class="chk"><input type="radio" name="dCon" value="declined"> <span>I do not consent to being recorded and do not wish to participate.</span></label></div>
+      <h3 class="evq" id="evQ">How long have you driven an EV (electric vehicle) day to day?</h3>
+      <div role="radiogroup" aria-labelledby="evQ" class="evopts">${EV_OPTS.map(o=>`<label class="chk"><input type="radio" name="dEv" value="${esc2(o)}"> <span>${esc2(o)}</span></label>`).join('')}</div>
+      <div class="err" id="dEvErr" hidden>Please answer the EV question to begin.</div>
       <div class="foot">${preview?'<button class="dbtn ghost" data-s="exit">Exit preview</button>':''}<button class="dbtn pri" data-s="begin" id="dBegin" disabled>Begin</button></div>`);
     document.querySelectorAll('input[name=dCon]').forEach(r=>r.addEventListener('change',e=>{const v=e.target.value;R.consent=v;const b=$('#dBegin');b.disabled=false;b.textContent=v==='declined'?'Exit':'Begin';b.dataset.s=v==='declined'?'declined':'begin'}));
   }
@@ -2114,6 +2122,19 @@ const DEMO=(()=>{
     sheet(`<h2>Last step: rate the dashboard</h2><div class="sub">Rate each statement from 1 (strongly disagree) to 5 (strongly agree). Go with your first instinct.</div>
       <table>${head}${rows(SUS,'sus')}</table><h2 style="font-size:20px;margin-top:32px">About driving</h2><table>${head}${rows(DRV,'drv')}</table>
       <div class="err" id="dSurErr" hidden>Please answer every statement.</div><div class="foot"><button class="dbtn pri" data-s="finish">Finish</button></div>`)}
+  /* ---- free explore: same car, no tasks, no brake checks; ends with one open question ---- */
+  const EXPLORE_TXT="The tasks are done. Now explore the dashboard however you like, in the same car, with no tasks and no brake checks. Try the features you didn't get to, and keep thinking out loud: what you like, what confuses you, and any takeaways. Stop any time with the I'm done exploring button at the top.";
+  let exStart=0;
+  function explore(){phase='explore';$('#demoSheet').hidden=true;R.explore={startedAt:new Date().toISOString(),taps:[]};
+    S.panel=null;S.tray=false;S.tv=null;S.rain=false;S.signal='off';S.bs=false;render();
+    $('#demoBar').innerHTML='<div class="lab"><b>Free explore</b> · Try anything you like and think out loud. Stop whenever you\'re ready.</div><div class="btns"><button class="dbtn pri sm" data-d="exploreDone">I\'m done exploring</button></div>';
+    card('Free explore',EXPLORE_TXT,'<button class="dbtn pri" data-c="exploreGo">Start exploring</button>');speak(EXPLORE_TXT)}
+  function endExplore(){if(phase!=='explore')return;stopVoice();$('#demoCard').hidden=true;
+    R.explore.durationMs=now()-exStart;R.explore.endedAt=new Date().toISOString();phase='lastThoughts';
+    clearInterval(spdT);spdT=null;S.playing=false;render();save();
+    sheet(`<h2>Last thoughts</h2><div class="sub">One last question, then you're done.</div>
+      <label class="q" for="dLast">What stood out while you explored? Anything you liked, anything that confused you, or ideas to improve it.</label><textarea id="dLast"></textarea>
+      <div class="foot"><button class="dbtn pri" data-s="finalize">Finish</button></div>`)}
   function finish(){
     const get=(p,n)=>[...Array(n)].map((_,i)=>{const r=document.querySelector(`input[name="${p}${i}"]:checked`);return r?+r.value:null});
     const a=get('sus',10),d=get('drv',2);if(a.includes(null)||d.includes(null)){$('#dSurErr').hidden=false;return}
@@ -2121,7 +2142,8 @@ const DEMO=(()=>{
     R.sus={answers:a,score};R.driving={b1:d[0],b2:d[1]};
     const hz={shown:hazLog.length,hits:hazLog.filter(h=>h.rt!=null).length,misses:hazLog.filter(h=>h.rt==null).length,falseAlarms:fa};
     const rts=hazLog.filter(h=>h.rt!=null).map(h=>h.rt);hz.meanRtMs=rts.length?Math.round(rts.reduce((x,y)=>x+y,0)/rts.length):null;hz.practice=hazLog.filter(h=>h.task==='practice');R.hazards=hz;
-    R.completed=true;R.finishedAt=new Date().toISOString();R.totalMs=now();phase='done';
+    R.completed=true;R.surveyAt=new Date().toISOString();save();explore()}
+  function done(){R.finishedAt=new Date().toISOString();R.totalMs=now();phase='done';
     sheet(`<h2>Thank you!</h2><div class="sub">That's everything.</div><p>If you recorded, please <b>stop your screen recording</b> now and send it to <a href="mailto:ianrobinsonux@gmail.com?subject=Ioniq%209%20test%20recording" style="color:#7fb2ff">ianrobinsonux@gmail.com</a>. A Loom link or a Google Drive share works great.</p>
       <div class="note" id="dSaveNote">Saving your results…</div><div class="foot"><button class="dbtn" data-s="download">Download results (backup)</button>${R.preview?'<button class="dbtn ghost" data-s="exit">Exit preview</button>':''}</div>`);
     save(true)}
@@ -2143,30 +2165,34 @@ const DEMO=(()=>{
     if(phase!=='off'&&e.target.closest('button'))setTimeout(()=>{const a=document.activeElement;if(a&&a.blur&&!a.matches('textarea,input'))a.blur()},0);
     const s=e.target.closest('[data-s]'),c=e.target.closest('#demoCard [data-c],#demoCtl [data-c]'),d=e.target.closest('#demoBar [data-d]');
     if(s){const v=s.dataset.s;
-      if(v==='begin'){R.consentAt=new Date().toISOString();
+      if(v==='begin'){const ev=document.querySelector('input[name=dEv]:checked'); if(!ev){$('#dEvErr').hidden=false;$('#evQ').scrollIntoView({block:'center'});return} R.ev=ev.value; R.consentAt=new Date().toISOString();
         /* wait for the 3D cabin before driving, so nobody starts in the flat backup view */
         const bb=$('#dBegin'); if(bb){bb.disabled=true;bb.textContent='Loading the 3D car…'}
-        Promise.race([ready3d,new Promise(r=>setTimeout(r,45000))]).then(()=>{ if(phase==='welcome') practice() })} else if(v==='declined'){R.consentAt=new Date().toISOString();R.declined=true;save();phase='done';sheet(`<h2>Thank you</h2><div class="sub">No problem at all.</div><p>You chose not to take part, so nothing else will be recorded. You can close this window.</p>${R.preview?'<div class="foot"><button class="dbtn ghost" data-s="exit">Exit preview</button></div>':''}`)} else if(v==='toPractice')practice(); else if(v==='toSurvey')survey(); else if(v==='toClosing'){if(saveRatings())closing()} else if(v==='finish')finish(); else if(v==='download')download(); else if(v==='exit')exit()}
+        Promise.race([ready3d,new Promise(r=>setTimeout(r,45000))]).then(()=>{ if(phase==='welcome') practice() })} else if(v==='declined'){R.consentAt=new Date().toISOString();R.declined=true;save();phase='done';sheet(`<h2>Thank you</h2><div class="sub">No problem at all.</div><p>You chose not to take part, so nothing else will be recorded. You can close this window.</p>${R.preview?'<div class="foot"><button class="dbtn ghost" data-s="exit">Exit preview</button></div>':''}`)} else if(v==='toPractice')practice(); else if(v==='toSurvey')survey(); else if(v==='toClosing'){if(saveRatings())closing()} else if(v==='finish')finish(); else if(v==='finalize'){R.explore=R.explore||{};R.explore.thoughts=($('#dLast')||{}).value?$('#dLast').value.trim():'';done()} else if(v==='download')download(); else if(v==='exit')exit()}
     if(c){const v=c.dataset.c;
       if(v==='ctlGo'){const el=$('#demoCtl');if(el)el.hidden=true;document.body.classList.remove('ctlIntro');if(window.__cab3d)try{cancelGlance()}catch(_){};practice();return}
       if(v==='practiceGo'){$('#demoCard').hidden=true;cur={id:'practice'};startDrive();dLater(()=>{cur=null;phase='gap';
           card('Practice done','The car ahead will keep braking now and then for the rest of the drive, including while you work on tasks. Keep pressing the space bar whenever its brake lights come on.','<button class="dbtn pri" data-c="tasksGo">Start the tasks</button>');
           speak('Practice done. The car ahead will keep braking now and then for the rest of the drive, including while you work on tasks. Keep pressing the space bar whenever its brake lights come on.')},15000)}
       if(v==='tasksGo'){$('#demoCard').hidden=true;ti=0;showTask()}
+      if(v==='exploreGo'){$('#demoCard').hidden=true;exStart=now();startDrive();AUD.musicLevel(.9);S.playing=false;render()}
       else if(v==='taskGo')startTask();
       else if(v.startsWith('ease:')){cur.ease=+v.split(':')[1];$('#demoCard').querySelectorAll('[data-c^="ease:"]').forEach(b=>b.setAttribute('aria-pressed',b===c));upd()}
       else if(v.startsWith('fol:')){cur.fol=v.split(':')[1];$('#demoCard').querySelectorAll('[data-c^="fol:"]').forEach(b=>b.setAttribute('aria-pressed',b===c));upd()}
       else if(v==='rated')afterRate()}
+    if(d&&d.dataset.d==='exploreDone'){endExplore();return}
     if(d&&phase==='task'){endTask(d.dataset.d==='skip')}
     function upd(){const T=TASKS[ti];const okk=cur.ease&&(!T.follow||cur.fol);$('#demoCard [data-c="rated"]').disabled=!okk}
   });
   $('#demoExit').addEventListener('click',()=>{$('#demoExitAsk').hidden=false;$('#demoExitAsk [data-x=stay]').focus()});
   $('#demoExitAsk').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;$('#demoExitAsk').hidden=true;
+    if(b.dataset.x==='exit'&&phase==='explore'){endExplore();return}
     if(b.dataset.x==='exit'){if(R&&!R.completed&&phase!=='welcome'){if(cur&&cur.id!=='practice'&&!cur.end){cur.end=now();cur.exited=true;R.tasks.push(cur)}R.exitedEarly=true;R.exitedAt=new Date().toISOString();R.exitPhase=phase;R.hazards={shown:hazLog.length,hits:hazLog.filter(h=>h.rt!=null).length,misses:hazLog.filter(h=>h.rt==null).length,falseAlarms:fa};save()}
       cur=null;ti=0;exit()}});
   /* Outside Claude (e.g. GitHub Pages): add ?test to the link to send participants straight into the test */
   setTimeout(()=>{if(phase==='off'&&/[?&#]test\b/i.test(location.search+location.hash))open(false)},400);
   window.__demoCur=()=>cur;
+  window.__demoDbg={explore:()=>{explore()},state:()=>({phase,explore:R&&R.explore,ev:R&&R.ev})};
   window.__demoSay=t=>{const v=voiceOn;voiceOn=true;speak(t);voiceOn=v};
   return{get phase(){return phase}};
 })();
