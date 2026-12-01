@@ -1868,8 +1868,8 @@ const DEMO=(()=>{
   const DRV=['The dashboard did not pull my attention away from the road.','When I made a mistake, it was easy to fix.'];
   const TASKS=[
     {id:'t1',name:'Passenger comfort',text:"Two passengers sit in the middle row for your morning drive to work. Before you head out, make sure they'll be comfortable for the trip, and adjust their seats if they're too cold for the weather.",
-     setup:()=>{S.rear={r2L:{h:0,v:0},r2R:{h:0,v:0},r3L:{h:0},r3R:{h:0}}},done:()=>S.rear.r2L.h>0&&S.rear.r2R.h>0,key:()=>JSON.stringify(S.rear),settle:1500,
-     check:()=>({success:S.rear.r2L.h>0&&S.rear.r2R.h>0&&(now()-cur.start)<=20000,detail:{within20s:(now()-cur.start)<=20000,tappedWeather:cur.taps.some(t=>/wx|weather/i.test(t.el)),r2L:S.rear.r2L,r2R:S.rear.r2R,r3L:S.rear.r3L,r3R:S.rear.r3R}})},
+     setup:()=>{S.rear={r2L:{h:0,v:0},r2R:{h:0,v:0},r3L:{h:0},r3R:{h:0}}},done:()=>{const ok=S.rear.r2L.h>0&&S.rear.r2R.h>0;if(ok&&cur.warmAt==null)cur.warmAt=now();if(!ok)cur.warmAt=null;return ok},key:()=>JSON.stringify(S.rear),settle:1500,
+     check:()=>{const w=cur.warmAt!=null?cur.warmAt-cur.start:null;return{success:S.rear.r2L.h>0&&S.rear.r2R.h>0&&w!=null&&w<=20000,detail:{within20s:w!=null&&w<=20000,secondsToWarm:w!=null?Math.round(w/100)/10:null,tappedWeather:cur.taps.some(t=>/wx|weather/i.test(t.el)),r2L:S.rear.r2L,r2R:S.rear.r2R,r3L:S.rear.r3L,r3R:S.rear.r3R}}}},
     {id:'t2',name:'Sudden downpour',text:"You're on your way to work. It's just started pouring and traffic ahead is slowing down. Change to an alternate route to get there safely.",
      setup:()=>{S.rain=false;S.rerouted=false;S.alertDismissed=false;S.stop=null;resetNav()},
      done:()=>!!S.rerouted,settle:300,
@@ -1877,9 +1877,9 @@ const DEMO=(()=>{
      check:()=>({success:!!S.rerouted,detail:{rerouted:S.rerouted,alertDismissed:S.alertDismissed}})},
     {id:'t3',name:'New message',text:"Your phone just buzzed while you're driving. Find out who it's from and what they said.",
      setup:()=>{S.tray=false;S.tv=null},
-     start:()=>{dLater(()=>{const n=mkN({a:'MESSAGES',f:'Sam',b:'Can you grab coffee on the way? Oat latte please',c:'#6ee7a0'},0);cur.msgId=n.id;S.notifs.push(n);if(S.notifs.length>6)S.notifs.shift();S.unread++;const b=$('#bell');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');AUD.cue('notif');mark('msg_in');render()},4000)},
-     done:()=>!!(S.tv&&cur.msgId!=null&&S.tv.id===cur.msgId),settle:3000,
-     check:()=>({success:!!(cur.opened||(S.tv&&S.tv.id===cur.msgId)),detail:{openedTray:cur.taps.some(t=>t.el==='bell'),openedMessage:!!(S.tv&&S.tv.id===cur.msgId),navPanelOpen:S.panel==='nav'}})},
+     start:()=>{dLater(()=>{const n=mkN({a:'MESSAGES',f:'Sam',b:'Can you grab coffee on the way? Oat latte please',c:'#6ee7a0'},0);cur.msgId=n.id;cur.msgAt=now();S.notifs.push(n);if(S.notifs.length>6)S.notifs.shift();S.unread++;const b=$('#bell');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');AUD.cue('notif');mark('msg_in');render()},4000)},
+     done:()=>{if(S.tv&&cur.msgId!=null&&S.tv.id===cur.msgId&&cur.opened==null)cur.opened=now();return cur.opened!=null},settle:3000,
+     check:()=>({success:cur.opened!=null,detail:{openedTray:cur.taps.some(t=>t.el==='bell'),openedMessage:cur.opened!=null,secondsToOpen:cur.opened!=null&&cur.msgAt!=null?Math.round((cur.opened-cur.msgAt)/100)/10:null,navPanelOpen:S.panel==='nav'}})},
     {id:'t4',name:'Exit on the left',text:"Your exit is coming up and you need to move one lane to the left. Press the ← arrow key (not A) the moment you think it's safe to go.",
      setup:()=>{S.signal='off';S.bs=false},done:()=>cur.go!=null||(cur.clearAt!=null&&now()-cur.clearAt>6000),settle:0,
      start:()=>{dLater(()=>{S.signal='L';S.bs=true;mark('bs_on');render()},3000);dLater(()=>{S.bs=false;cur.clearAt=now();mark('bs_clear');render()},9000)},
@@ -1947,14 +1947,14 @@ const DEMO=(()=>{
     const pn=performance.now();
     if(!driving){haz=null;hazNext=pn+3000}
     else if(!haz&&pn>hazNext){haz={at:pn,phase,task:cur?cur.id:phase}}
-    else if(haz&&pn-haz.at>2500){hazLog.push({task:haz.task,rt:null});haz=null;hazNext=pn+rnd()}
+    else if(haz&&pn-haz.at>2500){hazLog.push({task:haz.task,at:Math.round((haz.at-t0)/100)/10,rt:null});haz=null;hazNext=pn+rnd()}
   }
   const rnd=()=>phase==='practice'?3500+Math.random()*3000:7000+Math.random()*8000;
   window.addEventListener('keydown',e=>{
     if(phase==='off'||!$('#demoSheet').hidden)return;
     if(e.target.closest&&e.target.closest('textarea,input'))return;
     if(e.key===' '||e.code==='Space'){e.preventDefault();e.stopImmediatePropagation();
-      if(haz){hazLog.push({task:haz.task,rt:Math.round(performance.now()-haz.at)});haz=null;hazNext=performance.now()+rnd()}else if($('#demoCard').hidden&&/^(practice|task|gap)$/.test(phase))fa++}
+      if(haz){hazLog.push({task:haz.task,at:Math.round((haz.at-t0)/100)/10,rt:Math.round(performance.now()-haz.at)});haz=null;hazNext=performance.now()+rnd()}else if($('#demoCard').hidden&&/^(practice|task|gap)$/.test(phase))fa++}
     if(e.key==='ArrowLeft'&&phase==='task'&&cur&&cur.id==='t4'){e.preventDefault();e.stopImmediatePropagation();
       if(cur.go==null){if(cur.clearAt==null)cur.early=(cur.early||0)+1;else{cur.go=now();mark('go')}}}
   },true);
@@ -2124,6 +2124,7 @@ const DEMO=(()=>{
     save(true)}
   /* ---- saving: to the artifact's database when available; download is always offered as backup ---- */
   function save(final){
+    if(R) R.hazardList=hazLog.slice();
     saveQ=saveQ.then(async()=>{
       const note=$('#dSaveNote');let ok=false;
       if(SHEET_URL){try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(R)});ok=true}catch(e){}}
