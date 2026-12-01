@@ -2541,7 +2541,7 @@ async function setMode(m){
       if(saved&&(/[?&]test\b/.test(location.search)||/inclass_car_interior/i.test(saved.name||''))) saved=null;
       if(saved&&saved.buf) loadGLB(saved.buf,saved.name,true);
       else{ status('Loading the cabin model…');
-        try{let r=null;for(const u of ['/_blob/64e1ca1f6be71814c2bc90ec1339c68f','./assets/interior.glb']){try{r=await fetch(u);if(r.ok)break}catch(e){r=null}}
+        try{let r=null;for(const u of ['/_blob/874635fa3e2ec34bd4a7aa8d8adbd993','./assets/interior.glb']){try{r=await fetch(u);if(r.ok)break}catch(e){r=null}}
           if(!r||!r.ok)throw new Error('model not found');loadGLB(await r.arrayBuffer(),'inclass_car_interior_Nov30.glb','bundled')}
         catch(e){buildDemo()} }
     }
