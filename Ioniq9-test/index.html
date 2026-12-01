@@ -905,6 +905,8 @@ input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
 
 <script src="test-config.js" onerror="void 0"></script>
 <script>
+/* Bump this whenever you replace a file in assets/ on GitHub, so browsers fetch the new copy instead of a cached one */
+var ASSET_V='2026-12-01a';
 (function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let SIM=10;
@@ -1858,7 +1860,7 @@ $('#testList').addEventListener('click',e=>{const b=e.target.closest('button[dat
 /* ---------- Demo drive: unmoderated usability test session ---------- */
 const DEMO=(()=>{
   const LEN={short:{gap:8000,label:'Short drive'},long:{gap:40000,label:'Long drive with quiet stretches'}};
-  const HERO=`<figure class="hero"><img src="./assets/hero.jpg" alt="Rendered view from the driver's seat of the redesigned Ioniq 9 dashboard: the instrument cluster behind the steering wheel and the wide center screen with map, music and weather, on a sunny street." width="1600" height="900"><figcaption>The redesign, rendered in Blender (Cycles)</figcaption></figure>`;
+  const HERO=`<figure class="hero"><img src="./assets/hero.jpg?v=${ASSET_V}" alt="Rendered view from the driver's seat of the redesigned Ioniq 9 dashboard: the instrument cluster behind the steering wheel and the wide center screen with map, music and weather, on a sunny street." width="1600" height="900"><figcaption>The redesign, rendered in Blender (Cycles)</figcaption></figure>`;
   const EV_OPTS=['Less than 1 year','1 to 3 years','3 to 5 years','5 to 10 years','More than 10 years',"I used to, but don't drive one now","I've never driven an EV day to day"];
   const WELCOME=[
     "Hello, and thank you for helping me get real-time feedback on the Ioniq 9 dashboard redesign I'm building in Figma and Blender (rendered below). Hyundai's new Pleos Connect software is coming next year, and it's a big change from today's ccNC system. This design is a midpoint between the two, built to (1) bring quick improvements to drivers now, (2) gather early feedback on Pleos-style features, and (3) ease current owners into the new system if they choose to upgrade, all on the same screens and hardware already in the Ioniq 9.",
@@ -2567,12 +2569,12 @@ async function setMode(m){
       if(saved&&(/[?&]test\b/.test(location.search)||/inclass_car_interior/i.test(saved.name||''))) saved=null;
       if(saved&&saved.buf) loadGLB(saved.buf,saved.name,true);
       else{ status('Loading the cabin model…');
-        try{let r=null;for(const u of ['/_blob/874635fa3e2ec34bd4a7aa8d8adbd993','./assets/interior.glb']){try{r=await fetch(u);if(r.ok)break}catch(e){r=null}}
+        try{let r=null;for(const u of ['/_blob/f448ea52323558b1aa4e9acbc88b023b','./assets/interior.glb?v='+ASSET_V]){try{r=await fetch(u);if(r.ok)break}catch(e){r=null}}
           if(!r||!r.ok)throw new Error('model not found');loadGLB(await r.arrayBuffer(),'inclass_car_interior_Nov30.glb','bundled')}
         catch(e){buildDemo()} }
     }
     if(!skyLoaded){ skyLoaded=true;
-      fetch('./assets/sky.jpg').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>loadSky(b,'german_town_street.jpg')).catch(()=>{skyLoaded=false}) }
+      fetch('./assets/sky.jpg?v='+ASSET_V).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>loadSky(b,'german_town_street.jpg')).catch(()=>{skyLoaded=false}) }
     resize(); running=true; loop();
   }else{
     running=false;
@@ -2610,7 +2612,7 @@ async function loadLead(){
   const {THREE,GLTFLoader,scene}=T; leadLoading=true;
   lead=new THREE.Group(); lead.visible=false; scene.add(lead); lead.add(shadowBlob(THREE));
   let model=null;
-  for(const u of [window.__leadBlob||'/_blob/c0960ca10eb1fdf03380aba18d79457b','./assets/lead-suv.glb']){
+  for(const u of [window.__leadBlob||'/_blob/c0960ca10eb1fdf03380aba18d79457b','./assets/lead-suv.glb?v='+ASSET_V]){
     try{const r=await fetch(u); if(!r.ok)continue; const buf=await r.arrayBuffer();
       model=await new Promise((ok,no)=>new GLTFLoader().parse(buf,'',g=>ok(g.scene),no)); break}catch(e){}
   }
