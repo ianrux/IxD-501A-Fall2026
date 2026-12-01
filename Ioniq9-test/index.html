@@ -570,7 +570,7 @@ body.demo header.top,body.demo .page>:not(#wrap):not(#cab):not(#demoTop):not(#de
 body.demo .cabbar,body.demo #cabStatus{display:none!important}
 html:has(body.demo3d),body.demo3d{overflow:hidden}
 body.demo3d #demoHint .kl{flex-wrap:wrap;max-width:calc(100vw - 80px)}
-body.demo3d #cab{aspect-ratio:auto;height:calc(100vh - 86px);max-height:none}
+body.demo3d #cab{aspect-ratio:auto;position:fixed;left:12px;right:12px;top:78px;bottom:12px;width:auto;height:auto;max-width:none;max-height:none;margin:0;z-index:39}
 body.demo3d #demoTop{position:fixed;left:0;right:0;top:70px;height:calc(100vh - 82px);background:none;z-index:40;pointer-events:none;margin:0;border-radius:0;overflow:visible}
 body.demo3d #demoRoad{display:none}
 body.demo3d #demoPrompt{top:16px;bottom:auto}
@@ -784,8 +784,8 @@ input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
         <div class="card" id="musicCard">
           <div class="cardhead"><div class="appico" style="background:linear-gradient(135deg,#d43ad0,#8a1fb8)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="17" cy="16" r="3" fill="#fff"/></svg></div><div class="more"><i></i><i></i><i></i></div></div>
           <div class="abs" id="art"></div>
-          <div class="abs" id="trTitle">Matcha Latte</div>
-          <div class="abs" id="trArtist">Aves</div>
+          <div class="abs" id="trTitle">Coffee Shop</div>
+          <div class="abs" id="trArtist">Alex Morgan</div>
           <div class="abs prog"><i id="progFill"></i></div>
           <div class="abs times"><span id="tCur">0:27</span><span id="tDur">3:01</span></div>
           <button class="hit" id="bPrev" style="left:84px;top:464px;width:96px;height:72px" aria-label="Previous track"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M6 5v14" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M19 5L9 12l10 7z" fill="#fff"/></svg></button>
@@ -890,7 +890,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
     <div class="grp">
       <h2>Sound</h2>
       <div class="row"><button class="tbtn" id="tSound" aria-pressed="true">Sound on</button><label class="k" for="vol" style="min-width:0">Volume</label><input type="range" id="vol" min="0" max="100" value="40"><span class="readout" id="volOut">40%</span></div>
-      <p class="note">Music is royalty-free tracks from Artlist (Aves, Randy Sharp, Yestalgia, Jimit). Press play on the music card to start it. Taps, skips, the turn signal and alerts make quiet sounds too. A limiter keeps it from getting loud.</p>
+      <p class="note">Music is royalty-free lofi from Pixabay (FASSounds, Alex Morgan, Ornave, ZephiraMusic, VelarioMusic, Sub_Clair). Press play on the music card to start it. Taps, skips, the turn signal and alerts make quiet sounds too. A limiter keeps it from getting loud.</p>
     </div>
   </section>
 
@@ -908,19 +908,21 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let SIM=10;
 
 /* ---------- data ---------- */
-const TRACKS=[  /* royalty-free tracks from Artlist */
-  {t:'Venice Beach',a:'Randy Sharp',d:47,f:'venice-beach',c:['#ffb3c7','#ff9a6b','#3b2a5a']},
-  {t:'See You Tomorrow Sunshine',a:'Yestalgia',d:128,f:'see-you-tomorrow-sunshine',c:['#ffe08a','#ff8fb1','#3a1f4a']},
-  {t:'Matcha Latte',a:'Aves',d:163,f:'matcha-latte',c:['#a7f3d0','#5eead4','#134e4a']},
-  {t:'Sunshine',a:'Aves',d:157,f:'sunshine',c:['#fde68a','#fb923c','#431407']},
-  {t:'Swimming Pool Ketchup',a:'Jimit',d:160,f:'swimming-pool-ketchup',c:['#bae6fd','#38bdf8','#0c4a6e']},
-  {t:'Roasted',a:'Aves',d:158,f:'roasted',c:['#fecaca','#f87171','#450a0a']}];
+const TRACKS=[  /* royalty-free lofi tracks from Pixabay Music (Pixabay Content License) */
+  {t:'Polaroids',a:'FASSounds',d:128,f:'polaroids',c:['#fde68a','#f9a8d4','#3b1d3a']},
+  {t:'Funky Midnight Club',a:'Alex Morgan',d:172,f:'funky-midnight-club',c:['#c4b5fd','#818cf8','#1e1b4b']},
+  {t:'Coffee Shop',a:'Alex Morgan',d:114,f:'coffee-shop',c:['#fcd9b6','#d6a77a','#3f2a1d']},
+  {t:'Moon Light',a:'Ornave',d:128,f:'moon-light',c:['#bfdbfe','#93c5fd','#0f1e3d']},
+  {t:'Lofi Hip Hop',a:'ZephiraMusic',d:155,f:'lofi-hip-hop-zephira',c:['#a7f3d0','#5eead4','#134e4a']},
+  {t:'Lofi Hip Hop',a:'VelarioMusic',d:136,f:'lofi-hip-hop-velario',c:['#fecaca','#fb923c','#431407']},
+  {t:'Lofi Hip Hop',a:'Sub_Clair',d:143,f:'lofi-hip-hop-subclair',c:['#e9d5ff','#c084fc','#2e1065']},
+  {t:'Lofi',a:'Sub_Clair',d:214,f:'lofi-subclair',c:['#bae6fd','#38bdf8','#0c4a6e']}];
 const PLAYLISTS=[
-  {id:'mc',n:'Morning Commute',s:'Made for Anita',ids:[2,0,3,1,4]},
-  {id:'cd',n:'Chill Drive',s:'Playlist',ids:[1,3,5,2]},
-  {id:'av',n:'Aves Mix',s:'Artist mix',ids:[2,3,5]},
-  {id:'fo',n:'Focus',s:'Playlist',ids:[5,2,1,4]}];
-const RECENT_M=[{pl:'cd'},{pl:'av'},{t:4},{t:1},{pl:'fo'}];
+  {id:'mc',n:'Morning Commute',s:'Made for Anita',ids:[2,0,3,4,1]},
+  {id:'cd',n:'Chill Drive',s:'Playlist',ids:[3,5,6,7]},
+  {id:'am',n:'Alex Morgan Mix',s:'Artist mix',ids:[2,1]},
+  {id:'fo',n:'Focus',s:'Playlist',ids:[7,4,5,0]}];
+const RECENT_M=[{pl:'cd'},{pl:'am'},{t:4},{t:1},{pl:'fo'}];
 const PL=id=>PLAYLISTS.find(p=>p.id===id);
 const STEPS_A=[{k:'right',s:'Turn right onto E 1st St',n:'E 1st St',d:1.0},{k:'left',s:'Turn left onto S Alameda St',n:'S Alameda St',d:0.6},{k:'straight',s:'Continue on S Alameda St',n:'S Alameda St',d:2.4},{k:'flag',s:'Arrive at Work',n:'Work',d:0.3}];
 const STEPS_B=[{k:'left',s:'Turn left onto E 2nd St',n:'E 2nd St',d:0.4},{k:'right',s:'Turn right onto S Alameda St',n:'S Alameda St',d:0.9},{k:'straight',s:'Continue on S Alameda St',n:'S Alameda St',d:2.6},{k:'flag',s:'Arrive at Work',n:'Work',d:0.3}];
@@ -974,7 +976,7 @@ const ICON={
 let NID=1;
 function mkN(src,agoMin){return Object.assign({id:NID++,t:Date.now()-agoMin*60000},src)}
 function fresh(){return{gear:'D',target:20,speed:20,signal:'off',bs:false,rain:false,rerouted:false,alertDismissed:false,tire:false,
-  layout:'v2',overlay:false,view:'both',day:false,clDay:'dark',regen:2,playing:false,track:2,pos:27,tD:70,tP:70,tR:70,seat:{D:{h:2,v:0},P:{h:0,v:0}},pop:null,wheel:0,defF:false,defR:false,fanLvl:0,recirc:false,relax:false,
+  layout:'v2',overlay:false,view:'both',day:false,clDay:'dark',regen:2,playing:false,track:2,pos:12,tD:70,tP:70,tR:70,seat:{D:{h:2,v:0},P:{h:0,v:0}},pop:null,wheel:0,defF:false,defR:false,fanLvl:0,recirc:false,relax:false,
   navView:'menu',navToast:null,
   pl:'mc',shuffle:false,repeat:'off',liked:[2],mTab:'next',mView:null,mVoice:'idle',mToast:'',
   rear:{r2L:{h:0,v:0},r2R:{h:0,v:0},r3L:{h:0},r3R:{h:0}},
@@ -2029,7 +2031,7 @@ const DEMO=(()=>{
        userAgent:navigator.userAgent.slice(0,160),screen:`${innerWidth}x${innerHeight}`,consent:false,opening:{},tasks:[],closing:{},sus:{},driving:{},hazards:{},completed:false};
     requestAnimationFrame(draw);
     sheet(`<h2>Ioniq 9 dashboard test</h2><div class="sub">About 20 minutes · ${LEN[cfgLen].label}</div>${WELCOME.map((p,i)=>`<p>${esc2(p)}</p>`+(i===0?HERO:'')).join('')}
-      <div class="note"><b>Before you begin:</b> if you choose to record, start recording your screen and microphone now (Loom or a Zoom meeting by yourself works). Use a laptop or desktop with a keyboard, make this window full screen, and turn your sound on.</div>
+      <div class="note"><b>Before you begin:</b> if you choose to record, start recording your screen and microphone now (Loom or a Zoom meeting by yourself works). At the end you'll send it to ianrobinsonux@gmail.com. Use a laptop or desktop with a keyboard, make this window full screen, and turn your sound on.</div>
       <p>If you choose to record, the recording of your screen and voice is only for my class project and won't be shared. Your answers in this test are saved either way. You can stop at any time.</p>
       <div role="radiogroup" aria-label="Consent">
       <label class="chk"><input type="radio" name="dCon" value="recorded"> <span>I've started my recording and I agree to be recorded.</span></label>
@@ -2087,7 +2089,7 @@ const DEMO=(()=>{
     phase='gap';bar('<b>Keep driving</b> · Eyes on the road. The next task will appear shortly.',false);
     dLater(showTask,LEN[cfgLen].gap)}
   const RATE=[['t1','Task 1: Passenger comfort'],['t2','Task 2: Sudden downpour'],['t3','Task 3: New message'],['t4','Task 4: Exit on the left'],['t5','Task 5: Quick glance']];
-  function ratings(){phase='ratings';clearD();
+  function ratings(){phase='ratings';clearD();stopVoice();clearInterval(spdT);spdT=null;S.playing=false;AUD.musicLevel(.9);render();
     const rows=RATE.map(([k,n])=>`<tr><td>${n}</td>${[1,2,3,4,5].map(v=>`<td><input type="radio" name="ease_${k}" value="${v}" aria-label="${v}"></td>`).join('')}</tr>`).join('');
     sheet(`<h2>How did each task feel?</h2><div class="sub">Rate how easy or difficult each task was, from 1 (very difficult) to 5 (very easy).</div>
       <table><tr><th>Task</th><th>1<br>Very difficult</th><th>2</th><th>3</th><th>4</th><th>5<br>Very easy</th></tr>${rows}</table>
@@ -2119,7 +2121,7 @@ const DEMO=(()=>{
     const hz={shown:hazLog.length,hits:hazLog.filter(h=>h.rt!=null).length,misses:hazLog.filter(h=>h.rt==null).length,falseAlarms:fa};
     const rts=hazLog.filter(h=>h.rt!=null).map(h=>h.rt);hz.meanRtMs=rts.length?Math.round(rts.reduce((x,y)=>x+y,0)/rts.length):null;hz.practice=hazLog.filter(h=>h.task==='practice');R.hazards=hz;
     R.completed=true;R.finishedAt=new Date().toISOString();R.totalMs=now();phase='done';
-    sheet(`<h2>Thank you!</h2><div class="sub">That's everything.</div><p>Please <b>stop your screen recording</b> now and send it to Ian.</p>
+    sheet(`<h2>Thank you!</h2><div class="sub">That's everything.</div><p>If you recorded, please <b>stop your screen recording</b> now and send it to <a href="mailto:ianrobinsonux@gmail.com?subject=Ioniq%209%20test%20recording" style="color:#7fb2ff">ianrobinsonux@gmail.com</a>. A Loom link or a Google Drive share works great.</p>
       <div class="note" id="dSaveNote">Saving your results…</div><div class="foot"><button class="dbtn" data-s="download">Download results (backup)</button>${R.preview?'<button class="dbtn ghost" data-s="exit">Exit preview</button>':''}</div>`);
     save(true)}
   /* ---- saving: to the artifact's database when available; download is always offered as backup ---- */
