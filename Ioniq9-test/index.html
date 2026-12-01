@@ -885,7 +885,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
     <div class="grp">
       <h2>Sound</h2>
       <div class="row"><button class="tbtn" id="tSound" aria-pressed="true">Sound on</button><label class="k" for="vol" style="min-width:0">Volume</label><input type="range" id="vol" min="0" max="100" value="40"><span class="readout" id="volOut">40%</span></div>
-      <p class="note">Music is generated live in the browser, so it's copyright-free. Press play on the music card to start it. Taps, skips, the turn signal and alerts make quiet sounds too. A limiter keeps it from getting loud.</p>
+      <p class="note">Music is royalty-free tracks from Artlist (Aves, Randy Sharp, Yestalgia, Jimit). Press play on the music card to start it. Taps, skips, the turn signal and alerts make quiet sounds too. A limiter keeps it from getting loud.</p>
     </div>
   </section>
 
@@ -1970,7 +1970,23 @@ const DEMO=(()=>{
 
   /* ---- UI helpers ---- */
   function speak(txt){if(!voiceOn)return;if(api.tts){api.tts.speak(txt).catch(()=>{});return}
-    if(window.speechSynthesis){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.rate=1;speechSynthesis.speak(u)}catch(e){}}}
+    if(window.speechSynthesis){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);const v=bestVoice();if(v){u.voice=v;u.lang=v.lang}u.rate=1;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}}
+  /* pick the most natural English voice the browser offers (Edge "Natural"/"Online" voices and
+     Chrome's Google voices sound far less robotic than the system default) */
+  let _voice=null;
+  function bestVoice(){
+    if(_voice) return _voice;
+    const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[]; if(!vs.length) return null;
+    const en=vs.filter(v=>/^en[-_]/i.test(v.lang)||/english/i.test(v.name));
+    const score=v=>{const n=v.name;let s=0;
+      if(/natural|neural/i.test(n))s+=60; if(/online/i.test(n))s+=25;
+      if(/^Google (US|UK) English/i.test(n))s+=40;
+      if(/Aria|Jenny|Ava|Emma|Guy|Andrew|Brian|Michelle|Samantha|Karen|Daniel|Serena|Zoe|Allison/i.test(n))s+=20;
+      if(/en[-_]US/i.test(v.lang))s+=8; if(!v.localService)s+=5;
+      if(/espeak|robot|novelty|whisper|zarvox|trinoids|albert|bad news|bells|boing|bubbles|cellos|jester|organ|superstar|wobble|fred|junior|ralph|kathy/i.test(n))s-=100;
+      return s};
+    _voice=(en.length?en:vs).slice().sort((a,b)=>score(b)-score(a))[0]||null; return _voice }
+  if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{_voice=null}) }
   document.addEventListener('change',e=>{if(e.target.id==='demoVoice'){voiceOn=e.target.checked;if(!voiceOn&&api.tts)try{api.tts.stop()}catch(err){}}});
   function card(k,txt,btns,extra=''){const c=$('#demoCard');c.innerHTML=`<div class="c"><div class="k">${k}</div><div class="t">${esc2(txt)}</div>${extra}<div class="row">${btns}${(api.tts||window.speechSynthesis)?`<span class="say"><label><input type="checkbox" id="demoVoice" ${voiceOn?'checked':''}> Read aloud</label></span>`:''}</div></div>`;c.hidden=false}
   function bar(lab,showBtns){$('#demoBar').innerHTML=`<div class="lab">${lab}</div>${showBtns?'<div class="btns"><button class="dbtn ghost sm" data-d="skip">Skip this task</button></div>':''}`}
@@ -1978,10 +1994,11 @@ const DEMO=(()=>{
   const qs=(arr,pre)=>arr.map((q,i)=>`<label class="q" for="${pre}${i}">${i+1}. ${esc2(q)}</label><textarea id="${pre}${i}"></textarea>`).join('');
 
   /* ---- flow ---- */
+  let ready3d=Promise.resolve(false);
   function open(preview){
     clearTimers(); clearD(); const keep={layout:S.layout,day:S.day,clDay:S.clDay};S=Object.assign(fresh(),keep);S.view='both';S.gear='D';S.target=25;S.wxCold=true;SIM=1;S.step=0;S.dist=steps()[0].d;
     $('#prompt').hidden=true; document.body.classList.add('demo'); fit(); render();
-    if(window.__cab3d){window.__cab3d.enter().then(ok=>{document.body.classList.toggle('demo3d',!!ok);$('#demoHint').innerHTML=ok?KEYS3D:'Eyes on the road · Space = brake lights'})}
+    ready3d=(window.__cab3d?window.__cab3d.enter().catch(()=>false):Promise.resolve(false)).then(ok=>{document.body.classList.toggle('demo3d',!!ok);$('#demoHint').innerHTML=ok?KEYS3D:'Eyes on the road · Space = brake lights';return ok});
     phase='welcome'; t0=performance.now(); hazLog=[]; fa=0; ti=0; cur=null; $('#demoCard').hidden=true;
     R={v:1,runId:new Date().toISOString().replace(/[:.]/g,'-')+'-'+Math.random().toString(36).slice(2,6),startedAt:new Date().toISOString(),preview:!!preview,length:cfgLen,
        userAgent:navigator.userAgent.slice(0,160),screen:`${innerWidth}x${innerHeight}`,consent:false,opening:{},tasks:[],closing:{},sus:{},driving:{},hazards:{},completed:false};
@@ -1996,7 +2013,7 @@ const DEMO=(()=>{
       <div class="foot">${preview?'<button class="dbtn ghost" data-s="exit">Exit preview</button>':''}<button class="dbtn pri" data-s="begin" id="dBegin" disabled>Begin</button></div>`);
     document.querySelectorAll('input[name=dCon]').forEach(r=>r.addEventListener('change',e=>{const v=e.target.value;R.consent=v;const b=$('#dBegin');b.disabled=false;b.textContent=v==='declined'?'Exit':'Begin';b.dataset.s=v==='declined'?'declined':'begin'}));
   }
-  function exit(){document.body.classList.remove('demo3d');if(window.__cab3d)window.__cab3d.leave();phase='off';SIM=10;S.navHold=false;clearD();clearInterval(watch);$('#demoPrompt').hidden=true;document.body.classList.remove('demo');$('#demoSheet').hidden=true;$('#demoCard').hidden=true;S.rain=false;S.signal='off';S.bs=false;fit();render()}
+  function exit(){S.playing=false;try{AUD.update()}catch(e){}document.body.classList.remove('demo3d');if(window.__cab3d)window.__cab3d.leave();phase='off';SIM=10;S.navHold=false;clearD();clearInterval(watch);$('#demoPrompt').hidden=true;document.body.classList.remove('demo');$('#demoSheet').hidden=true;$('#demoCard').hidden=true;S.rain=false;S.signal='off';S.bs=false;fit();render()}
   function opening(){R.consent=true;R.consentAt=new Date().toISOString();phase='opening';
     sheet(`<h2>A few quick questions</h2><div class="sub">Type as much or as little as you like. You can also answer out loud for the recording.</div>${qs(OPEN,'dO')}<div class="foot"><button class="dbtn pri" data-s="toPractice">Next</button></div>`)}
   /* controls intro (3D only): a callout pointing down at the key legend before the practice drive */
@@ -2097,7 +2114,10 @@ const DEMO=(()=>{
     if(phase!=='off'&&e.target.closest('button'))setTimeout(()=>{const a=document.activeElement;if(a&&a.blur&&!a.matches('textarea,input'))a.blur()},0);
     const s=e.target.closest('[data-s]'),c=e.target.closest('#demoCard [data-c],#demoCtl [data-c]'),d=e.target.closest('#demoBar [data-d]');
     if(s){const v=s.dataset.s;
-      if(v==='begin'){R.consentAt=new Date().toISOString();practice()} else if(v==='declined'){R.consentAt=new Date().toISOString();R.declined=true;save();phase='done';sheet(`<h2>Thank you</h2><div class="sub">No problem at all.</div><p>You chose not to take part, so nothing else will be recorded. You can close this window.</p>${R.preview?'<div class="foot"><button class="dbtn ghost" data-s="exit">Exit preview</button></div>':''}`)} else if(v==='toPractice')practice(); else if(v==='toSurvey')survey(); else if(v==='toClosing'){if(saveRatings())closing()} else if(v==='finish')finish(); else if(v==='download')download(); else if(v==='exit')exit()}
+      if(v==='begin'){R.consentAt=new Date().toISOString();
+        /* wait for the 3D cabin before driving, so nobody starts in the flat backup view */
+        const bb=$('#dBegin'); if(bb){bb.disabled=true;bb.textContent='Loading the 3D car…'}
+        Promise.race([ready3d,new Promise(r=>setTimeout(r,45000))]).then(()=>{ if(phase==='welcome') practice() })} else if(v==='declined'){R.consentAt=new Date().toISOString();R.declined=true;save();phase='done';sheet(`<h2>Thank you</h2><div class="sub">No problem at all.</div><p>You chose not to take part, so nothing else will be recorded. You can close this window.</p>${R.preview?'<div class="foot"><button class="dbtn ghost" data-s="exit">Exit preview</button></div>':''}`)} else if(v==='toPractice')practice(); else if(v==='toSurvey')survey(); else if(v==='toClosing'){if(saveRatings())closing()} else if(v==='finish')finish(); else if(v==='download')download(); else if(v==='exit')exit()}
     if(c){const v=c.dataset.c;
       if(v==='ctlGo'){const el=$('#demoCtl');if(el)el.hidden=true;document.body.classList.remove('ctlIntro');if(window.__cab3d)try{cancelGlance()}catch(_){};practice();return}
       if(v==='practiceGo'){$('#demoCard').hidden=true;cur={id:'practice'};dLater(()=>{cur=null;phase='gap';
@@ -2481,7 +2501,9 @@ async function setMode(m){
     try{ await boot(); }catch(err){
       mode='flat'; cab.hidden=true; wrap.hidden=false; window.__cockpit.fit();
       document.querySelectorAll('#segMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==='flat'?'true':'false'));
-      alert3d('3D cabin could not start here ('+(err&&err.message||err)+'). Showing flat screens instead.'); return }
+      alert3d(location.protocol==='file:'
+        ?'The 3D cabin can\'t load when this file is opened straight from your computer (browsers block it). Open it from your GitHub Pages link, or in VS Code use Live Server. Showing flat screens for now.'
+        :'3D cabin could not start here ('+(err&&err.message||err)+'). Showing flat screens instead.'); return }
     T.wraps.cl.appendChild($('#cl')); T.wraps.info.appendChild($('#info'));
     for(const k in T.scr) setRaster(k,T.scr[k].s||1);
     if(!T.root.children.length){
