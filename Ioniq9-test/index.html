@@ -1871,7 +1871,8 @@ const DEMO=(()=>{
   const TASKS=[
     {id:'t1',name:'Passenger comfort',text:"Two passengers sit in the middle row for your morning drive to work. Before you head out, make sure they'll be comfortable for the trip, and adjust their seats if they're too cold for the weather.",
      setup:()=>{S.rear={r2L:{h:0,v:0},r2R:{h:0,v:0},r3L:{h:0},r3R:{h:0}}},done:()=>{const ok=S.rear.r2L.h>0&&S.rear.r2R.h>0;if(ok&&cur.warmAt==null)cur.warmAt=now();if(!ok)cur.warmAt=null;return ok},key:()=>JSON.stringify(S.rear),settle:1500,
-     check:()=>{const w=cur.warmAt!=null?cur.warmAt-cur.start:null;return{success:S.rear.r2L.h>0&&S.rear.r2R.h>0&&w!=null&&w<=20000,detail:{within20s:w!=null&&w<=20000,secondsToWarm:w!=null?Math.round(w/100)/10:null,tappedWeather:cur.taps.some(t=>/wx|weather/i.test(t.el)),r2L:S.rear.r2L,r2R:S.rear.r2R,r3L:S.rear.r3L,r3R:S.rear.r3R}}}},
+     limit:30000, /* hard stop at 30 s; success still means finished within the 12 s NHTSA budget */
+     check:()=>{const w=cur.warmAt!=null?cur.warmAt-cur.start:null;return{success:S.rear.r2L.h>0&&S.rear.r2R.h>0&&w!=null&&w<=12000,detail:{within12s:w!=null&&w<=12000,secondsToWarm:w!=null?Math.round(w/100)/10:null,tappedWeather:cur.taps.some(t=>/wx|weather/i.test(t.el)),r2L:S.rear.r2L,r2R:S.rear.r2R,r3L:S.rear.r3L,r3R:S.rear.r3R}}}},
     {id:'t2',name:'Sudden downpour',text:"You're on your way to work. It's just started pouring and traffic ahead is slowing down. Change to an alternate route to get there safely.",
      setup:()=>{S.rain=false;S.rerouted=false;S.alertDismissed=false;S.stop=null;resetNav()},
      done:()=>!!S.rerouted,settle:300,
@@ -2077,7 +2078,7 @@ const DEMO=(()=>{
     if(T.start)T.start();
     let since=null,lastKey=null;clearInterval(watch);
     watch=setInterval(()=>{if(phase!=='task'||!cur)return clearInterval(watch);
-      if(now()-cur.start>TASK_LIMIT){cur.timedOut=true;return endTask(false)}
+      if(now()-cur.start>(T.limit||TASK_LIMIT)){ if(T.done&&T.done()&&cur.warmAt!=null&&cur.warmAt-cur.start<=(T.limit||TASK_LIMIT))return endTask(false); cur.timedOut=true;return endTask(false)}
       if(T.done&&T.done()){const k=T.key?T.key():'';if(since===null||k!==lastKey){since=now();lastKey=k}
         if(now()-since>=(T.settle||0))endTask(false)}else since=null},200)}
   const taskNo=T=>({t1:1,t2:2,t3:3,t4:4,t5:5}[T.id]);
@@ -2562,7 +2563,7 @@ window.__cab3d={
 /* lead car for the test's brake-light hazard, placed straight ahead of the driver's seat.
    Model: "SUV" by Quaternius (poly.pizza, CC0). Falls back to a simple box car if the file can't load. */
 let lead=null, leadLights=[], leadGlow=[], leadLoading=false;
-const LEAD=Object.assign({dist:2600,side:-250,y:-125,scale:100,yaw:0},window.__leadCfg||{});
+const LEAD=Object.assign({dist:2600,side:-165,y:-125,scale:100,yaw:0},window.__leadCfg||{});
 window.__leadCfg=LEAD;
 function boxCar(THREE){
   const g=new THREE.Group();
