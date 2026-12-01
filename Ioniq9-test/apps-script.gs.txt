@@ -11,11 +11,20 @@ const SESSION_HEAD = ['Run ID','Started','Finished','Completed','Exited early','
 const TASK_HEAD = ['Run ID','Task','Name','Success','Skipped','Timed out','Duration (s)','Ease (1-5)','Taps','Tap path',
   'Hazards in task','Hazards missed in task','Detail'];
 
+// Works whether this script was opened from the sheet or created on its own at script.google.com.
+const SHEET_ID = '1ftttcsVUaYNqTtLJLMK6h9xyUiVIjk3YJ5G30ivkYJk';
+function book_() { return SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SHEET_ID); }
+
+function doGet() {
+  return ContentService.createTextOutput('Ioniq 9 test logger is running. Sessions saved: ' +
+    Math.max(0, (book_().getSheetByName('Sessions') || {getLastRow: () => 1}).getLastRow() - 1));
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const r = JSON.parse(e.postData.contents);
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = book_();
     const s = tab_(ss, 'Sessions', SESSION_HEAD), t = tab_(ss, 'Tasks', TASK_HEAD);
     const hz = r.hazards || {}, lane = r.laneFollowUp || {}, c = r.closing || {}, sus = r.sus || {}, d = r.driving || {};
     const row = [r.runId, r.startedAt, r.finishedAt || '', !!r.completed, !!r.exitedEarly, !!r.preview, r.consent || '', r.length || '', r.screen || '',

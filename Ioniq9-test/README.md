@@ -34,3 +34,7 @@ Run one session yourself with the `?test` link. Within a few seconds of finishin
 - If the sheet stays empty, the URL in `test-config.js` is missing or wrong, or the deployment's access isn't set to **Anyone**. Participants still get a **Download results** button as a backup.
 - If you change the Apps Script later, use **Deploy > Manage deployments > Edit > New version** so the URL stays the same.
 - Anyone who finds the web-app URL could send rows to the sheet. That's fine for a class project; don't reuse it for anything sensitive.
+
+## Credits
+Lead car: "SUV" by Quaternius (https://poly.pizza/m/xsMtZhBkxL), CC0.
+Music: Randy Sharp "Venice Beach", Yestalgia "See You Tomorrow Sunshine", Aves "Matcha Latte", "Sunshine", "Roasted", Jimit "Swimming Pool Ketchup" (Artlist).
