@@ -1047,7 +1047,7 @@ var on=/[?&]research\b/.test(location.search);try{on=on||localStorage.getItem('i
 <script src="test-config.js" onerror="void 0"></script>
 <script>
 /* Bump this whenever you replace a file in assets/ on GitHub, so browsers fetch the new copy instead of a cached one */
-var ASSET_V='2026-12-04e';
+var ASSET_V='2026-12-04f';
 (function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let SIM=10;
@@ -2279,7 +2279,7 @@ const DEMO=(()=>{
       <h3 class="evq" id="evQ">How long have you driven an EV (electric vehicle) day to day?</h3>
       <div role="radiogroup" aria-labelledby="evQ" class="evopts">${EV_OPTS.map(o=>`<label class="chk"><input type="radio" name="dEv" value="${esc2(o)}"> <span>${esc2(o)}</span></label>`).join('')}</div>
       <div class="err" id="dEvErr" hidden>Please answer the EV question to begin.</div>
-      <div class="foot">${preview?'<button class="dbtn ghost" data-s="exit">Exit preview</button>':''}<button class="dbtn ghost" data-s="demo" id="dDemo" title="Jump straight into free explore. Nothing is recorded.">Try the demo</button><button class="dbtn pri" data-s="begin" id="dBegin" disabled>Begin</button></div>`);
+      <div class="foot">${preview?'<button class="dbtn ghost" data-s="exit">Exit preview</button>':''}<button class="dbtn pri" data-s="begin" id="dBegin" disabled>Begin</button></div>`);
     document.querySelectorAll('input[name=dCon]').forEach(r=>r.addEventListener('change',e=>{const v=e.target.value;R.consent=v;const b=$('#dBegin');b.disabled=false;b.textContent=v==='declined'?'Exit':'Begin';b.dataset.s=v==='declined'?'declined':'begin'}));
   }
   function exit(){stopVoice();clearInterval(spdT);spdT=null;AUD.musicLevel(.9);S.playing=false;try{AUD.update()}catch(e){}document.body.classList.remove('demo3d');if(window.__cab3d)window.__cab3d.leave();phase='off';SIM=10;S.navHold=false;clearD();clearInterval(watch);$('#demoPrompt').hidden=true;document.body.classList.remove('demo');$('#demoSheet').hidden=true;$('#demoCard').hidden=true;S.rain=false;S.signal='off';S.bs=false;fit();render()}
