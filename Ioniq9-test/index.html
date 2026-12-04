@@ -456,13 +456,21 @@ svg{display:block}
 .v2 #pw,.v2 #regenPill,.v2 .gearpill{display:none!important}
 .day #pwArc .trk{stroke:#d3d6dd}.day #pwArc .rgA{stroke:#0f9488}.day #pwArc .prA{stroke:#25262d}.day #pwArc .zr{fill:#25262d}
 .rgdots{display:none}
-.v2 .rgdots{position:absolute;display:flex;gap:10px;justify-content:center;left:-56px;width:576px;top:452px}
+.v2 .rgdots{position:absolute;display:flex;gap:10px;justify-content:center;left:-56px;width:576px;top:486px}
 .rgdots i{width:14px;height:14px;border-radius:7px;background:#3a3940}
 .rgdots i.on{background:#4fd1c5}
 .day .rgdots{background:#e2e5ea}.day .rgdots i{background:#c9cdd5}.day .rgdots i.on{background:#0f9488}
 .v2 .unit{left:-56px;top:392px}
 .v2 .num{top:142px}
 .v2 .dots{left:-56px}
+#pwArc{display:none!important}
+.pwline{display:none}
+.v2 .pwline{display:block;position:absolute;left:82px;width:300px;top:456px;height:8px;border-radius:4px;background:#2a2930}
+.pwline i{position:absolute;top:0;height:8px;width:0}
+.pwline .rg{right:50%;background:#4fd1c5;border-radius:4px 0 0 4px}
+.pwline .pr{left:50%;background:#f2f2f4;opacity:.85;border-radius:0 4px 4px 0}
+.pwline b{position:absolute;left:50%;top:-6px;width:3px;height:20px;margin-left:-1.5px;border-radius:2px;background:#f2f2f4}
+.day .pwline{background:#d3d6dd}.day .pwline .rg{background:#0f9488}.day .pwline .pr{background:#25262d}.day .pwline b{background:#25262d}
 .navlist{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;overflow:auto}
 .res.menu{min-height:72px}
 .res .chev{margin-left:auto;font-size:30px;color:#9a99a3}
@@ -876,7 +884,7 @@ input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
           </svg>
           <div class="sign" id="sign"><div><div class="a">SPEED<br>LIMIT</div><div class="b">25</div><div class="c">MPH</div></div></div>
           <div class="num" id="num">20</div>
-          <div class="unit"><span class="gearpill" id="gearPill">D</span>mph</div><div class="rgdots" id="rgDots" role="img" aria-label="Regen level 2"><i></i><i></i><i></i></div>
+          <div class="unit"><span class="gearpill" id="gearPill">D</span>mph</div><div class="pwline" id="pwLine" aria-hidden="true"><i class="rg"></i><i class="pr"></i><b></b></div><div class="rgdots" id="rgDots" role="img" aria-label="Regen level 2"><i></i><i></i><i></i></div>
           <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
         </div>
 
@@ -1039,7 +1047,7 @@ var on=/[?&]research\b/.test(location.search);try{on=on||localStorage.getItem('i
 <script src="test-config.js" onerror="void 0"></script>
 <script>
 /* Bump this whenever you replace a file in assets/ on GitHub, so browsers fetch the new copy instead of a cached one */
-var ASSET_V='2026-12-04c';
+var ASSET_V='2026-12-04e';
 (function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let SIM=10;
@@ -1774,6 +1782,7 @@ function quick(){
   num.classList.toggle('over',sp>25); $('#sign').classList.toggle('over',sp>25);
   const p=Math.max(-1,Math.min(1,S.power));
   $('#pwPr').style.width=(p>0?p*70:0)+'%'; $('#pwRg').style.width=(p<0?-p*30*(S.regen/3):0)+'%';
+  {const L=$('#pwLine');if(L){L.querySelector('.pr').style.width=(p>0?p*50:0)+'%';L.querySelector('.rg').style.width=(p<0?-p*50*Math.max(.34,S.regen/3):0)+'%'}}
   {const a=$('#pwArc');if(a){a.querySelector('.prA').setAttribute('d',p>0?arcD(0,p*67.5):'');a.querySelector('.rgA').setAttribute('d',p<0?arcD(0,p*67.5*Math.max(.34,S.regen/3)):'')}}
   const st=steps()[S.step];
   $('#navArrow').innerHTML=ARROWS[st.k]; $('#nextChipIco').innerHTML=ARROWS[st.k];
@@ -2260,7 +2269,7 @@ const DEMO=(()=>{
     R={v:1,runId:new Date().toISOString().replace(/[:.]/g,'-')+'-'+Math.random().toString(36).slice(2,6),startedAt:new Date().toISOString(),preview:!!preview,length:cfgLen,
        userAgent:navigator.userAgent.slice(0,160),screen:`${innerWidth}x${innerHeight}`,consent:false,opening:{},tasks:[],closing:{},sus:{},driving:{},hazards:{},completed:false};
     requestAnimationFrame(draw);
-    sheet(`<h2>Ioniq 9 dashboard test</h2><div class="sub">About 20 minutes, ${LEN[cfgLen].label.toLowerCase()}</div>${WELCOME.map((p,i)=>`<p>${esc2(p)}</p>`+(i===0?HERO:'')).join('')}
+    sheet(`<div style="display:flex;align-items:center;gap:16px"><h2 style="margin:0">Ioniq 9 dashboard test</h2><button class="dbtn ghost" data-s="demo" id="dDemoTop" style="margin-left:auto" title="Jump straight into driving. Nothing is recorded.">Try the demo</button></div><div class="sub">About 20 minutes, ${LEN[cfgLen].label.toLowerCase()}</div>${WELCOME.map((p,i)=>`<p>${esc2(p)}</p>`+(i===0?HERO:'')).join('')}
       <div class="note"><b>Before you begin:</b> if you choose to record, start recording your screen and microphone now (Loom or a Zoom meeting by yourself works). At the end you'll send it to ianrobinsonux@gmail.com. Use a laptop or desktop with a keyboard, make this window full screen, and turn your sound on.</div>
       <p>If you choose to record, the recording of your screen and voice is only for my class project and won't be shared. Your answers in this test are saved either way. You can stop at any time.</p>
       <div role="radiogroup" aria-label="Consent">
@@ -2270,7 +2279,7 @@ const DEMO=(()=>{
       <h3 class="evq" id="evQ">How long have you driven an EV (electric vehicle) day to day?</h3>
       <div role="radiogroup" aria-labelledby="evQ" class="evopts">${EV_OPTS.map(o=>`<label class="chk"><input type="radio" name="dEv" value="${esc2(o)}"> <span>${esc2(o)}</span></label>`).join('')}</div>
       <div class="err" id="dEvErr" hidden>Please answer the EV question to begin.</div>
-      <div class="foot">${preview?'<button class="dbtn ghost" data-s="exit">Exit preview</button>':''}<button class="dbtn ghost" data-s="demo" id="dDemo" title="Jump straight into free explore. Nothing is recorded.">Skip to demo</button><button class="dbtn pri" data-s="begin" id="dBegin" disabled>Begin</button></div>`);
+      <div class="foot">${preview?'<button class="dbtn ghost" data-s="exit">Exit preview</button>':''}<button class="dbtn ghost" data-s="demo" id="dDemo" title="Jump straight into free explore. Nothing is recorded.">Try the demo</button><button class="dbtn pri" data-s="begin" id="dBegin" disabled>Begin</button></div>`);
     document.querySelectorAll('input[name=dCon]').forEach(r=>r.addEventListener('change',e=>{const v=e.target.value;R.consent=v;const b=$('#dBegin');b.disabled=false;b.textContent=v==='declined'?'Exit':'Begin';b.dataset.s=v==='declined'?'declined':'begin'}));
   }
   function exit(){stopVoice();clearInterval(spdT);spdT=null;AUD.musicLevel(.9);S.playing=false;try{AUD.update()}catch(e){}document.body.classList.remove('demo3d');if(window.__cab3d)window.__cab3d.leave();phase='off';SIM=10;S.navHold=false;clearD();clearInterval(watch);$('#demoPrompt').hidden=true;document.body.classList.remove('demo');$('#demoSheet').hidden=true;$('#demoCard').hidden=true;S.rain=false;S.signal='off';S.bs=false;fit();render()}
@@ -2397,7 +2406,7 @@ const DEMO=(()=>{
       if(v==='begin'){const ev=document.querySelector('input[name=dEv]:checked'); if(!ev){$('#dEvErr').hidden=false;$('#evQ').scrollIntoView({block:'center'});return} R.ev=ev.value; R.consentAt=new Date().toISOString();
         /* wait for the 3D cabin before driving, so nobody starts in the flat backup view */
         const bb=$('#dBegin'); if(bb){bb.disabled=true;bb.textContent='Loading the 3D car…'}
-        Promise.race([ready3d,new Promise(r=>setTimeout(r,45000))]).then(()=>{ if(phase==='welcome') practice() })} else if(v==='demo'){R.demo=true;const db=$('#dDemo');if(db){db.disabled=true;db.textContent='Loading the 3D car…'}
+        Promise.race([ready3d,new Promise(r=>setTimeout(r,45000))]).then(()=>{ if(phase==='welcome') practice() })} else if(v==='demo'){R.demo=true;['#dDemo','#dDemoTop'].forEach(s=>{const db=$(s);if(db){db.disabled=true;db.textContent='Loading the 3D car…'}})
         Promise.race([ready3d,new Promise(r=>setTimeout(r,45000))]).then(()=>{ if(phase==='welcome') explore() })} else if(v==='declined'){R.consentAt=new Date().toISOString();R.declined=true;save();phase='done';sheet(`<h2>Thank you</h2><div class="sub">No problem at all.</div><p>You chose not to take part, so nothing else will be recorded. You can close this window.</p>${R.preview?'<div class="foot"><button class="dbtn ghost" data-s="exit">Exit preview</button></div>':''}`)} else if(v==='toPractice')practice(); else if(v==='toSurvey')survey(); else if(v==='toClosing'){if(saveRatings())closing()} else if(v==='finish')finish(); else if(v==='finalize'){R.explore=R.explore||{};R.explore.thoughts=($('#dLast')||{}).value?$('#dLast').value.trim():'';done()} else if(v==='download')download(); else if(v==='exit')exit()}
     if(c){const v=c.dataset.c;
       if(v==='ctlGo'){const el=$('#demoCtl');if(el)el.hidden=true;document.body.classList.remove('ctlIntro');if(window.__cab3d)try{cancelGlance()}catch(_){};practice();return}
